@@ -13,7 +13,7 @@ import { AppText } from './AppText';
 interface AppButtonProps {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'accent' | 'outline' | 'ghost' | 'danger' | 'dangerOutline';
+  variant?: 'primary' | 'accent' | 'outline' | 'ghost' | 'danger' | 'dangerOutline' | 'ink';
   loading?: boolean;
   disabled?: boolean;
   size?: 'md' | 'sm';
@@ -32,7 +32,7 @@ export function AppButton({
   const isDisabled = disabled || loading;
 
   const textColor =
-    variant === 'primary'
+    variant === 'primary' || variant === 'ink'
       ? colors.primary
       : variant === 'accent'
         ? colors.primaryInk
@@ -53,6 +53,7 @@ export function AppButton({
         styles.base,
         size === 'sm' && styles.sm,
         variant === 'primary' && styles.primary,
+        variant === 'ink' && styles.ink,
         variant === 'accent' && styles.accent,
         variant === 'outline' && styles.outline,
         variant === 'ghost' && styles.ghost,
@@ -76,7 +77,7 @@ export function AppButton({
 const styles = StyleSheet.create({
   base: {
     minHeight: 48,
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.xl,
@@ -87,9 +88,12 @@ const styles = StyleSheet.create({
   sm: {
     minHeight: 38,
     paddingHorizontal: spacing.md,
-    borderRadius: radius.sm,
   },
   primary: {
+    backgroundColor: colors.black,
+    borderColor: colors.black,
+  },
+  ink: {
     backgroundColor: colors.black,
     borderColor: colors.black,
   },

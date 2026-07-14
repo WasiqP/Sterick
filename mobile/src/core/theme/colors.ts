@@ -1,29 +1,25 @@
 export const colors = {
-  // Surfaces
-  background: '#F4F3EF',
+  background: '#FAFAF8',
   surface: '#FFFFFF',
-  surfaceMuted: '#EBE9E3',
-  sidebar: '#141414',
+  surfaceMuted: '#F0EFEB',
+  sidebar: '#0A0A0A',
 
-  // Brand
   primary: '#FFD60A',
-  primarySoft: '#FFF4B8',
-  primaryInk: '#1A1600',
+  primarySoft: '#FFF3A8',
+  primaryInk: '#0A0A0A',
 
-  // Text
-  text: '#141414',
-  textSecondary: '#5C5C5C',
-  textTertiary: '#8A8A8A',
+  text: '#0A0A0A',
+  textSecondary: '#4A4A4A',
+  textTertiary: '#7A7A7A',
   textOnDark: '#F5F5F5',
-  textOnPrimary: '#141414',
+  textOnPrimary: '#0A0A0A',
 
-  // Borders & focus
-  border: '#E4E2DB',
-  borderStrong: '#D0CDC4',
-  focusRing: 'rgba(255, 214, 10, 0.55)',
+  border: '#E6E4DE',
+  borderStrong: '#CFCBC2',
+  focusRing: 'rgba(255, 214, 10, 0.65)',
 
-  // Semantic
-  black: '#141414',
+  black: '#0A0A0A',
+  blackSoft: '#161616',
   white: '#FFFFFF',
   danger: '#C62828',
   dangerSoft: '#FDECEA',
@@ -31,8 +27,9 @@ export const colors = {
   successSoft: '#E8F5EC',
   info: '#1565C0',
   infoSoft: '#E8F1FB',
+  warning: '#9A6B00',
+  warningSoft: '#FFF6D6',
 
-  // Status
   statusDraft: '#5C5C5C',
   statusDraftBg: '#EBE9E3',
   statusSent: '#1565C0',
@@ -42,11 +39,11 @@ export const colors = {
   statusOverdue: '#C62828',
   statusOverdueBg: '#FDECEA',
 
-  // Legacy aliases used by older screens during transition
+  // Legacy aliases
   primaryDark: '#E6C009',
-  surfaceAlt: '#FFF4B8',
-  textMuted: '#5C5C5C',
-  borderSoft: '#E4E2DB',
+  surfaceAlt: '#FFF3A8',
+  textMuted: '#4A4A4A',
+  borderSoft: '#E6E4DE',
 } as const;
 
 export type AppColor = keyof typeof colors;

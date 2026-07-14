@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1.5,
     borderColor: colors.borderStrong,
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     fontFamily: fonts.medium,
@@ -74,6 +74,9 @@ const styles = StyleSheet.create({
   },
   inputFocused: {
     borderColor: colors.black,
+    borderWidth: 2,
+    paddingHorizontal: spacing.lg - 0.5,
+    paddingVertical: spacing.md - 0.5,
   },
   inputError: {
     borderColor: colors.danger,

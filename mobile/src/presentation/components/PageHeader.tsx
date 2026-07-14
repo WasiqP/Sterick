@@ -1,8 +1,9 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { colors, spacing } from '../../core/theme';
+import { colors, radius, spacing } from '../../core/theme';
 import { AppText } from './AppText';
+import { IconBack, IconPlus } from './Icons';
 
 interface PageHeaderProps {
   kicker?: string;
@@ -24,9 +25,10 @@ export function PageHeader({
   return (
     <View style={styles.wrap}>
       {onBack ? (
-        <Pressable onPress={onBack} hitSlop={12} style={styles.back}>
+        <Pressable onPress={onBack} hitSlop={12} style={styles.back} accessibilityRole="button">
+          <IconBack size={14} color={colors.textSecondary} />
           <AppText weight="semiBold" size="sm" color={colors.textSecondary}>
-            ← Back
+            Back
           </AppText>
         </Pressable>
       ) : null}
@@ -37,7 +39,7 @@ export function PageHeader({
               {kicker}
             </AppText>
           ) : null}
-          <AppText weight="bold" size="xxl">
+          <AppText weight="bold" size="xxl" style={styles.title}>
             {title}
           </AppText>
           {subtitle ? (
@@ -47,9 +49,12 @@ export function PageHeader({
           ) : null}
         </View>
         {actionTitle && onAction ? (
-          <Pressable onPress={onAction} style={styles.action}>
+          <Pressable onPress={onAction} style={styles.action} accessibilityRole="button">
+            {actionTitle.toLowerCase().includes('new') || actionTitle.includes('+') ? (
+              <IconPlus size={14} color={colors.primaryInk} />
+            ) : null}
             <AppText weight="semiBold" size="sm" color={colors.primaryInk}>
-              {actionTitle}
+              {actionTitle.replace(/^\+\s*/, '')}
             </AppText>
           </Pressable>
         ) : null}
@@ -65,6 +70,9 @@ const styles = StyleSheet.create({
   back: {
     marginBottom: spacing.md,
     alignSelf: 'flex-start',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
   },
   row: {
     flexDirection: 'row',
@@ -77,17 +85,24 @@ const styles = StyleSheet.create({
   },
   kicker: {
     textTransform: 'uppercase',
-    letterSpacing: 0.8,
+    letterSpacing: 0.9,
     marginBottom: spacing.xs,
+  },
+  title: {
+    letterSpacing: -0.6,
   },
   subtitle: {
     marginTop: spacing.xs + 2,
+    lineHeight: 20,
   },
   action: {
     backgroundColor: colors.primary,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm + 2,
-    borderRadius: 10,
+    borderRadius: radius.sm,
     marginTop: 2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
 });

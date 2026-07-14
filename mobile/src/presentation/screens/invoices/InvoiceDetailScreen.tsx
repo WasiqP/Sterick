@@ -12,6 +12,7 @@ import { AlertBanner } from '../../components/AlertBanner';
 import { AppButton } from '../../components/AppButton';
 import { AppText } from '../../components/AppText';
 import { Card } from '../../components/Card';
+import { Enter } from '../../components/Enter';
 import { PageHeader } from '../../components/PageHeader';
 import { Screen } from '../../components/Screen';
 import { StatusBadge } from '../../components/StatusBadge';
@@ -102,61 +103,68 @@ export function InvoiceDetailScreen({ navigation, route }: Props) {
 
   return (
     <Screen>
-      <PageHeader
-        title={invoice.invoice_number}
-        subtitle={invoice.client.name}
-        onBack={() => navigation.goBack()}
-      />
+      <Enter delay={40}>
+        <PageHeader
+          title={invoice.invoice_number}
+          subtitle={invoice.client.name}
+          onBack={() => navigation.goBack()}
+        />
+      </Enter>
 
-      <View style={styles.badgeRow}>
-        <StatusBadge status={invoice.status} />
-      </View>
-
-      <View style={styles.metaGrid}>
-        <View style={styles.metaItem}>
-          <AppText weight="semiBold" size="xs" color={colors.textTertiary} style={styles.metaLabel}>
-            Issue date
-          </AppText>
-          <AppText weight="semiBold" size="sm">
-            {formatDate(invoice.issue_date)}
-          </AppText>
+      <Enter delay={100}>
+        <View style={styles.badgeRow}>
+          <StatusBadge status={invoice.status} />
         </View>
-        <View style={styles.metaItem}>
-          <AppText weight="semiBold" size="xs" color={colors.textTertiary} style={styles.metaLabel}>
-            Due date
-          </AppText>
-          <AppText weight="semiBold" size="sm">
-            {formatDate(invoice.due_date)}
-          </AppText>
-        </View>
-      </View>
+      </Enter>
 
-      <Card style={styles.card}>
-        {invoice.items.map((item, index) => (
-          <View key={item.id ?? index} style={[styles.row, styles.itemRow]}>
-            <View style={styles.itemInfo}>
-              <AppText weight="semiBold" size="sm">
-                {item.description}
-              </AppText>
-              <AppText weight="medium" size="xs" color={colors.textSecondary}>
-                {Number(item.quantity)} × {formatMoney(item.unit_price, invoice.currency)}
-              </AppText>
-            </View>
-            <AppText weight="bold" size="sm">
-              {formatMoney(item.line_total ?? 0, invoice.currency)}
+      <Enter delay={160}>
+        <View style={styles.metaGrid}>
+          <View style={styles.metaItem}>
+            <AppText weight="semiBold" size="xs" color={colors.textTertiary} style={styles.metaLabel}>
+              Issue date
+            </AppText>
+            <AppText weight="semiBold" size="sm">
+              {formatDate(invoice.issue_date)}
             </AppText>
           </View>
-        ))}
-
-        <View style={styles.divider} />
-        <View style={styles.row}>
-          <AppText weight="medium" size="sm" color={colors.textSecondary}>
-            Subtotal
-          </AppText>
-          <AppText weight="semiBold" size="sm">
-            {formatMoney(invoice.subtotal, invoice.currency)}
-          </AppText>
+          <View style={styles.metaItem}>
+            <AppText weight="semiBold" size="xs" color={colors.textTertiary} style={styles.metaLabel}>
+              Due date
+            </AppText>
+            <AppText weight="semiBold" size="sm">
+              {formatDate(invoice.due_date)}
+            </AppText>
+          </View>
         </View>
+      </Enter>
+
+      <Enter delay={220}>
+        <Card style={styles.card}>
+          {invoice.items.map((item, index) => (
+            <View key={item.id ?? index} style={[styles.row, styles.itemRow]}>
+              <View style={styles.itemInfo}>
+                <AppText weight="semiBold" size="sm">
+                  {item.description}
+                </AppText>
+                <AppText weight="medium" size="xs" color={colors.textSecondary}>
+                  {Number(item.quantity)} × {formatMoney(item.unit_price, invoice.currency)}
+                </AppText>
+              </View>
+              <AppText weight="bold" size="sm">
+                {formatMoney(item.line_total ?? 0, invoice.currency)}
+              </AppText>
+            </View>
+          ))}
+
+          <View style={styles.divider} />
+          <View style={styles.row}>
+            <AppText weight="medium" size="sm" color={colors.textSecondary}>
+              Subtotal
+            </AppText>
+            <AppText weight="semiBold" size="sm">
+              {formatMoney(invoice.subtotal, invoice.currency)}
+            </AppText>
+          </View>
         {Number(invoice.discount) > 0 ? (
           <View style={styles.row}>
             <AppText weight="medium" size="sm" color={colors.textSecondary}>
@@ -185,43 +193,48 @@ export function InvoiceDetailScreen({ navigation, route }: Props) {
             {formatMoney(invoice.total, invoice.currency)}
           </AppText>
         </View>
-      </Card>
+        </Card>
+      </Enter>
 
       {invoice.notes ? (
-        <Card style={styles.card}>
-          <AppText weight="semiBold" size="xs" color={colors.textTertiary} style={styles.metaLabel}>
-            Notes
-          </AppText>
-          <AppText weight="medium" size="sm" color={colors.textSecondary}>
-            {invoice.notes}
-          </AppText>
-        </Card>
+        <Enter delay={280}>
+          <Card style={styles.card}>
+            <AppText weight="semiBold" size="xs" color={colors.textTertiary} style={styles.metaLabel}>
+              Notes
+            </AppText>
+            <AppText weight="medium" size="sm" color={colors.textSecondary}>
+              {invoice.notes}
+            </AppText>
+          </Card>
+        </Enter>
       ) : null}
 
       {error ? <AlertBanner message={error} /> : null}
 
-      <AppButton title="Download PDF" onPress={openPdf} />
-      {nextStatus ? (
+      <Enter delay={340}>
+        <AppButton title="Download PDF" variant="accent" onPress={openPdf} />
+        {nextStatus ? (
+          <AppButton
+            title={nextStatus.label}
+            variant="outline"
+            loading={busy}
+            onPress={() => changeStatus(nextStatus.value)}
+            style={styles.action}
+          />
+        ) : null}
         <AppButton
-          title={nextStatus.label}
+          title="Edit invoice"
           variant="outline"
-          loading={busy}
-          onPress={() => changeStatus(nextStatus.value)}
+          onPress={() => navigation.navigate('InvoiceForm', { invoiceId })}
           style={styles.action}
         />
-      ) : null}
-      <AppButton
-        title="Edit invoice"
-        variant="outline"
-        onPress={() => navigation.navigate('InvoiceForm', { invoiceId })}
-        style={styles.action}
-      />
-      <AppButton
-        title="Delete"
-        variant="dangerOutline"
-        onPress={handleDelete}
-        style={styles.action}
-      />
+        <AppButton
+          title="Delete"
+          variant="dangerOutline"
+          onPress={handleDelete}
+          style={styles.action}
+        />
+      </Enter>
     </Screen>
   );
 }

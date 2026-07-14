@@ -6,6 +6,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import { colors, fonts, radius, spacing } from '../../core/theme';
 import { AppText } from '../components/AppText';
+import { IconClients, IconDesk, IconInvoice, IconSettings } from '../components/Icons';
 import { LoginScreen } from '../screens/auth/LoginScreen';
 import { RegisterScreen } from '../screens/auth/RegisterScreen';
 import { ClientFormScreen } from '../screens/clients/ClientFormScreen';
@@ -34,22 +35,30 @@ const navTheme = {
   },
 };
 
-const TAB_GLYPHS: Record<keyof MainTabParamList, string> = {
-  Dashboard: '▣',
-  Invoices: '▤',
-  Clients: '◎',
-  Settings: '⚙',
-};
-
 function TabIcon({ name, focused }: { name: keyof MainTabParamList; focused: boolean }) {
+  const color = focused ? colors.primaryInk : '#8A8A8A';
+  const Icon =
+    name === 'Dashboard'
+      ? IconDesk
+      : name === 'Invoices'
+        ? IconInvoice
+        : name === 'Clients'
+          ? IconClients
+          : IconSettings;
+
   return (
     <View style={[styles.tabIconWrap, focused && styles.tabIconActive]}>
-      <AppText size="md" color={focused ? colors.primaryInk : '#8A8A8A'} weight="semiBold">
-        {TAB_GLYPHS[name]}
-      </AppText>
+      <Icon size={16} color={color} />
     </View>
   );
 }
+
+const TAB_LABELS: Record<keyof MainTabParamList, string> = {
+  Dashboard: 'Desk',
+  Invoices: 'Invoices',
+  Clients: 'Clients',
+  Settings: 'Settings',
+};
 
 function MainTabs() {
   return (
@@ -59,16 +68,18 @@ function MainTabs() {
         tabBarStyle: {
           backgroundColor: colors.sidebar,
           borderTopWidth: 0,
-          height: 72,
-          paddingTop: 8,
-          paddingBottom: 10,
+          height: 74,
+          paddingTop: 10,
+          paddingBottom: 12,
         },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: '#8A8A8A',
+        tabBarLabel: TAB_LABELS[route.name],
         tabBarLabelStyle: {
           fontFamily: fonts.semiBold,
           fontSize: 11,
           marginTop: 2,
+          letterSpacing: 0.2,
         },
         // eslint-disable-next-line react/no-unstable-nested-components -- standard react-navigation pattern
         tabBarIcon: ({ focused }) => <TabIcon name={route.name} focused={focused} />,
@@ -99,6 +110,9 @@ export function RootNavigator() {
         <AppText weight="bold" size="xxl" style={styles.splashTitle}>
           Sterick
         </AppText>
+        <AppText weight="medium" size="sm" color="rgba(255,214,10,0.65)" style={styles.splashTag}>
+          Money Desk
+        </AppText>
         <ActivityIndicator color={colors.primary} style={styles.spinner} />
       </View>
     );
@@ -107,7 +121,12 @@ export function RootNavigator() {
   return (
     <NavigationContainer theme={navTheme}>
       {isAuthenticated ? (
-        <AppStack.Navigator screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+        <AppStack.Navigator
+          screenOptions={{
+            headerShown: false,
+            animation: 'slide_from_right',
+            contentStyle: { backgroundColor: colors.background },
+          }}>
           <AppStack.Screen name="Tabs" component={MainTabs} />
           <AppStack.Screen name="InvoiceDetail" component={InvoiceDetailScreen} />
           <AppStack.Screen name="InvoiceForm" component={InvoiceFormScreen} />
@@ -133,7 +152,7 @@ const styles = StyleSheet.create({
   brandMark: {
     width: 56,
     height: 56,
-    borderRadius: radius.lg,
+    borderRadius: radius.md,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
@@ -141,6 +160,12 @@ const styles = StyleSheet.create({
   },
   splashTitle: {
     color: colors.primary,
+    letterSpacing: -0.6,
+  },
+  splashTag: {
+    marginTop: spacing.xs,
+    letterSpacing: 1,
+    textTransform: 'uppercase',
   },
   spinner: {
     marginTop: spacing.xl,

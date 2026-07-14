@@ -20,7 +20,7 @@ export function EmptyState({ title, subtitle, actionTitle, onAction }: EmptyStat
           S
         </AppText>
       </View>
-      <AppText weight="bold" size="lg" center>
+      <AppText weight="bold" size="lg" center style={styles.title}>
         {title}
       </AppText>
       {subtitle ? (
@@ -41,23 +41,27 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxxl,
     paddingHorizontal: spacing.xl,
     backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    borderWidth: 1,
+    borderRadius: radius.md,
+    borderWidth: 1.5,
     borderColor: colors.borderStrong,
     borderStyle: 'dashed',
   },
   icon: {
-    width: 52,
-    height: 52,
-    borderRadius: radius.lg,
-    backgroundColor: colors.primarySoft,
+    width: 48,
+    height: 48,
+    borderRadius: radius.sm,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.lg,
   },
+  title: {
+    letterSpacing: -0.3,
+  },
   subtitle: {
     marginTop: spacing.sm,
     maxWidth: 280,
+    lineHeight: 20,
   },
   action: {
     marginTop: spacing.xl,

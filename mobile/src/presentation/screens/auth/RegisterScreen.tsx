@@ -8,6 +8,8 @@ import { AlertBanner } from '../../components/AlertBanner';
 import { AppButton } from '../../components/AppButton';
 import { AppInput } from '../../components/AppInput';
 import { AppText } from '../../components/AppText';
+import { Enter } from '../../components/Enter';
+import { IconBack } from '../../components/Icons';
 import { Screen } from '../../components/Screen';
 import { useAuthStore } from '../../state/authStore';
 import type { AuthStackParamList } from '../../navigation/types';
@@ -50,53 +52,75 @@ export function RegisterScreen({ navigation }: Props) {
 
   return (
     <Screen>
-      <View style={styles.hero}>
-        <AppText
-          weight="semiBold"
-          size="sm"
-          color={colors.textSecondary}
-          onPress={() => navigation.goBack()}
-          accessibilityRole="button">
-          ← Back to sign in
-        </AppText>
-        <AppText weight="bold" size="xxl" style={styles.headline}>
-          Create account
-        </AppText>
-        <AppText weight="medium" size="md" color={colors.textSecondary}>
-          Your workspace is one form away.
-        </AppText>
-      </View>
+      <Enter delay={40}>
+        <View style={styles.hero}>
+          <AppText
+            weight="semiBold"
+            size="sm"
+            color={colors.textSecondary}
+            onPress={() => navigation.goBack()}
+            accessibilityRole="button"
+            style={styles.back}>
+            <IconBack size={12} color={colors.textSecondary} /> Back to sign in
+          </AppText>
+          <AppText weight="bold" size="xxl" style={styles.headline}>
+            Your money desk starts here.
+          </AppText>
+          <AppText weight="medium" size="md" color={colors.textSecondary}>
+            One place for invoices, clients, and shareable payment links.
+          </AppText>
+        </View>
+      </Enter>
 
-      <View style={styles.panel}>
-        <AppInput label="Full name" value={fullName} onChangeText={setFullName} placeholder="Jane Doe" />
-        <AppInput
-          label="Business name"
-          value={businessName}
-          onChangeText={setBusinessName}
-          placeholder="Jane Studio"
-          hint="Optional — shown on invoices"
-        />
-        <AppInput
-          label="Email"
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          keyboardType="email-address"
-          placeholder="you@business.com"
-        />
-        <AppInput
-          label="Password"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          placeholder="At least 8 characters"
-          hint="Minimum 8 characters"
-        />
+      <Enter delay={140}>
+        <View style={styles.panel}>
+          <AppText weight="bold" size="xl" style={styles.panelTitle}>
+            Create account
+          </AppText>
+          <AppText weight="medium" size="sm" color={colors.textSecondary} style={styles.panelTag}>
+            Set up your desk — then send your first invoice.
+          </AppText>
 
-        {error ? <AlertBanner message={error} /> : null}
+          <AppInput
+            label="Full name"
+            value={fullName}
+            onChangeText={setFullName}
+            placeholder="Jane Doe"
+          />
+          <AppInput
+            label="Business name"
+            value={businessName}
+            onChangeText={setBusinessName}
+            placeholder="Jane Studio"
+            hint="Optional — shown on invoices"
+          />
+          <AppInput
+            label="Email"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            keyboardType="email-address"
+            placeholder="you@business.com"
+          />
+          <AppInput
+            label="Password"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            placeholder="At least 8 characters"
+            hint="Minimum 8 characters"
+          />
 
-        <AppButton title="Create account" onPress={handleRegister} loading={loading} />
-      </View>
+          {error ? <AlertBanner message={error} /> : null}
+
+          <AppButton
+            title="Create account"
+            variant="accent"
+            onPress={handleRegister}
+            loading={loading}
+          />
+        </View>
+      </Enter>
     </Screen>
   );
 }
@@ -107,15 +131,25 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
     gap: spacing.sm,
   },
+  back: {
+    marginBottom: spacing.sm,
+  },
   headline: {
     marginTop: spacing.md,
-    letterSpacing: -0.5,
+    letterSpacing: -0.7,
   },
   panel: {
     backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: colors.borderStrong,
     padding: spacing.xl,
+  },
+  panelTitle: {
+    letterSpacing: -0.4,
+    marginBottom: spacing.xs,
+  },
+  panelTag: {
+    marginBottom: spacing.xl,
   },
 });

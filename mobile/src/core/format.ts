@@ -1,17 +1,57 @@
-export function formatMoney(amount: string | number, currency = 'USD'): string {
+export type MoneyParts = {
+  currency: string;
+  amount: string;
+  text: string;
+};
+
+function buildMoneyParts(parts: Intl.NumberFormatPart[]): MoneyParts {
+  let currency = '';
+  let amount = '';
+  let currencyFirst = true;
+
+  for (const part of parts) {
+    if (part.type === 'currency') {
+      currency += part.value;
+      if (amount) currencyFirst = false;
+    } else if (part.type !== 'literal') {
+      amount += part.value;
+    }
+  }
+
+  const text = currencyFirst
+    ? `${currency}\u00A0${amount}`
+    : `${amount}\u00A0${currency}`;
+
+  return { currency, amount, text };
+}
+
+export function formatMoneyParts(
+  amount: string | number,
+  currency = 'USD',
+): MoneyParts {
   const value = typeof amount === 'string' ? Number(amount) : amount;
+  const code = currency || 'USD';
   if (Number.isNaN(value)) {
-    return `${currency} —`;
+    return { currency: code, amount: '—', text: `${code}\u00A0—` };
   }
   try {
-    return new Intl.NumberFormat(undefined, {
+    const parts = new Intl.NumberFormat(undefined, {
       style: 'currency',
-      currency: currency || 'USD',
+      currency: code,
       minimumFractionDigits: 2,
-    }).format(value);
+    }).formatToParts(value);
+    return buildMoneyParts(parts);
   } catch {
-    return `${currency} ${value.toFixed(2)}`;
+    return {
+      currency: code,
+      amount: value.toFixed(2),
+      text: `${code}\u00A0${value.toFixed(2)}`,
+    };
   }
+}
+
+export function formatMoney(amount: string | number, currency = 'USD'): string {
+  return formatMoneyParts(amount, currency).text;
 }
 
 export function formatDate(iso: string | null | undefined): string {

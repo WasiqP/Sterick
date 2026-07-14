@@ -8,6 +8,7 @@ import { clientRepository } from '../../../data/repositories/clientRepository';
 import { AlertBanner } from '../../components/AlertBanner';
 import { AppButton } from '../../components/AppButton';
 import { AppInput } from '../../components/AppInput';
+import { Enter } from '../../components/Enter';
 import { PageHeader } from '../../components/PageHeader';
 import { Screen } from '../../components/Screen';
 import type { AppStackParamList } from '../../navigation/types';
@@ -93,52 +94,68 @@ export function ClientFormScreen({ navigation, route }: Props) {
 
   return (
     <Screen>
-      <PageHeader
-        title={isEditing ? 'Edit client' : 'New client'}
-        subtitle={isEditing ? 'Update contact details for this client.' : 'Add someone you invoice.'}
-        onBack={() => navigation.goBack()}
-      />
+      <Enter delay={40}>
+        <PageHeader
+          title={isEditing ? 'Edit client' : 'New client'}
+          subtitle={
+            isEditing
+              ? 'Update who you bill and how to reach them.'
+              : 'Add someone you’ll invoice — keep it tight.'
+          }
+          onBack={() => navigation.goBack()}
+        />
+      </Enter>
 
-      <AppInput label="Name" value={name} onChangeText={setName} placeholder="Acme Inc." />
-      <AppInput
-        label="Email"
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        keyboardType="email-address"
-        placeholder="billing@acme.com"
-      />
-      <AppInput
-        label="Phone"
-        value={phone}
-        onChangeText={setPhone}
-        keyboardType="phone-pad"
-        placeholder="+1 555 000 1234"
-      />
-      <AppInput
-        label="Address"
-        value={address}
-        onChangeText={setAddress}
-        placeholder="Street, city, country"
-      />
+      <Enter delay={120}>
+        <AppInput label="Name" value={name} onChangeText={setName} placeholder="Acme Inc." />
+        <AppInput
+          label="Email"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          keyboardType="email-address"
+          placeholder="billing@acme.com"
+        />
+        <AppInput
+          label="Phone"
+          value={phone}
+          onChangeText={setPhone}
+          keyboardType="phone-pad"
+          placeholder="+1 555 000 1234"
+        />
+        <AppInput
+          label="Address"
+          value={address}
+          onChangeText={setAddress}
+          placeholder="Street, city, country"
+        />
+      </Enter>
 
       {error ? <AlertBanner message={error} /> : null}
 
-      <AppButton
-        title={isEditing ? 'Save changes' : 'Add client'}
-        onPress={handleSave}
-        loading={saving}
-      />
-      {isEditing ? (
+      <Enter delay={220}>
         <AppButton
-          title="Delete client"
-          variant="dangerOutline"
-          onPress={handleDelete}
-          style={styles.delete}
+          title={isEditing ? 'Save changes' : 'Add client'}
+          variant="accent"
+          onPress={handleSave}
+          loading={saving}
         />
-      ) : (
-        <AppButton title="Cancel" variant="ghost" onPress={() => navigation.goBack()} style={styles.delete} />
-      )}
+        {isEditing ? (
+          <AppButton
+            title="Delete client"
+            variant="dangerOutline"
+            onPress={handleDelete}
+            style={styles.delete}
+          />
+        ) : (
+          <AppButton
+            title="Cancel"
+            variant="ghost"
+            onPress={() => navigation.goBack()}
+            style={styles.delete}
+          />
+        )}
+      </Enter>
     </Screen>
   );
 }

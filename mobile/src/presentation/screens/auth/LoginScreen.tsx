@@ -8,6 +8,7 @@ import { AlertBanner } from '../../components/AlertBanner';
 import { AppButton } from '../../components/AppButton';
 import { AppInput } from '../../components/AppInput';
 import { AppText } from '../../components/AppText';
+import { Enter } from '../../components/Enter';
 import { Screen } from '../../components/Screen';
 import { useAuthStore } from '../../state/authStore';
 import type { AuthStackParamList } from '../../navigation/types';
@@ -39,65 +40,78 @@ export function LoginScreen({ navigation }: Props) {
 
   return (
     <Screen>
-      <View style={styles.hero}>
-        <View style={styles.brandRow}>
-          <View style={styles.mark}>
-            <AppText weight="bold" size="lg" color={colors.primaryInk}>
-              S
+      <Enter delay={40}>
+        <View style={styles.hero}>
+          <View style={styles.brandRow}>
+            <View style={styles.mark}>
+              <AppText weight="bold" size="lg" color={colors.primaryInk}>
+                S
+              </AppText>
+            </View>
+            <AppText weight="bold" size="xl" color={colors.primaryInk}>
+              Sterick
             </AppText>
           </View>
-          <AppText weight="bold" size="xl" color={colors.primaryInk}>
-            Sterick
+          <AppText weight="bold" size="xxl" style={styles.headline}>
+            Get paid like a business.
+          </AppText>
+          <AppText weight="medium" size="md" color={colors.textSecondary} style={styles.sub}>
+            See what’s owed. Send a serious invoice. Share a link that gets you paid.
           </AppText>
         </View>
-        <AppText weight="bold" size="xxl" style={styles.headline}>
-          Welcome back
+      </Enter>
+
+      <Enter delay={160}>
+        <View style={styles.panel}>
+          <AppText weight="bold" size="xl" style={styles.panelTitle}>
+            Sign in
+          </AppText>
+          <AppText weight="medium" size="sm" color={colors.textSecondary} style={styles.panelTag}>
+            Open your desk and check what’s outstanding.
+          </AppText>
+
+          <AppInput
+            label="Email"
+            value={email}
+            onChangeText={setEmail}
+            autoCapitalize="none"
+            keyboardType="email-address"
+            autoComplete="email"
+            placeholder="you@business.com"
+          />
+          <AppInput
+            label="Password"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            autoComplete="password"
+            placeholder="Your password"
+          />
+
+          {error ? <AlertBanner message={error} /> : null}
+
+          <AppButton title="Sign in" variant="accent" onPress={handleLogin} loading={loading} />
+          <AppButton
+            title="Create an account"
+            variant="outline"
+            onPress={() => navigation.navigate('Register')}
+            style={styles.secondary}
+          />
+        </View>
+      </Enter>
+
+      <Enter delay={280}>
+        <AppText weight="medium" size="sm" color={colors.textTertiary} center style={styles.footer}>
+          Money Desk for freelancers
         </AppText>
-        <AppText weight="medium" size="md" color={colors.textSecondary}>
-          Sign in to continue to your workspace.
-        </AppText>
-      </View>
-
-      <View style={styles.panel}>
-        <AppInput
-          label="Email"
-          value={email}
-          onChangeText={setEmail}
-          autoCapitalize="none"
-          keyboardType="email-address"
-          autoComplete="email"
-          placeholder="you@business.com"
-        />
-        <AppInput
-          label="Password"
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry
-          autoComplete="password"
-          placeholder="Your password"
-        />
-
-        {error ? <AlertBanner message={error} /> : null}
-
-        <AppButton title="Sign in" onPress={handleLogin} loading={loading} />
-        <AppButton
-          title="Create an account"
-          variant="outline"
-          onPress={() => navigation.navigate('Register')}
-          style={styles.secondary}
-        />
-      </View>
-
-      <AppText weight="medium" size="sm" color={colors.textTertiary} center style={styles.footer}>
-        Invoices, minus the hassle.
-      </AppText>
+      </Enter>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   hero: {
-    marginTop: spacing.xxl,
+    marginTop: spacing.xl,
     marginBottom: spacing.xl,
   },
   brandRow: {
@@ -109,26 +123,37 @@ const styles = StyleSheet.create({
   mark: {
     width: 36,
     height: 36,
-    borderRadius: 10,
+    borderRadius: radius.sm,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
   headline: {
     marginBottom: spacing.sm,
-    letterSpacing: -0.5,
+    letterSpacing: -0.7,
+  },
+  sub: {
+    lineHeight: 22,
   },
   panel: {
     backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: colors.borderStrong,
     padding: spacing.xl,
+  },
+  panelTitle: {
+    letterSpacing: -0.4,
+    marginBottom: spacing.xs,
+  },
+  panelTag: {
+    marginBottom: spacing.xl,
   },
   secondary: {
     marginTop: spacing.md,
   },
   footer: {
     marginTop: spacing.xxl,
+    letterSpacing: 0.4,
   },
 });

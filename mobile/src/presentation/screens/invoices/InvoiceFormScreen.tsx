@@ -2,8 +2,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 
+import { getPreferredCurrency, setPreferredCurrency } from '../../../core/currencies';
 import { formatMoney } from '../../../core/format';
-import { colors, radius, spacing } from '../../../core/theme';
+import { colors, spacing } from '../../../core/theme';
 import { extractErrorMessage } from '../../../data/api/httpClient';
 import { clientRepository } from '../../../data/repositories/clientRepository';
 import { invoiceRepository } from '../../../data/repositories/invoiceRepository';
@@ -13,6 +14,9 @@ import { AppButton } from '../../components/AppButton';
 import { AppInput } from '../../components/AppInput';
 import { AppText } from '../../components/AppText';
 import { Card } from '../../components/Card';
+import { Chip } from '../../components/Chip';
+import { CurrencyPicker } from '../../components/CurrencyPicker';
+import { Enter } from '../../components/Enter';
 import { PageHeader } from '../../components/PageHeader';
 import { Screen } from '../../components/Screen';
 import type { AppStackParamList } from '../../navigation/types';
@@ -47,6 +51,11 @@ export function InvoiceFormScreen({ navigation, route }: Props) {
       .then(setClients)
       .catch(() => setError('Could not load clients'));
   }, []);
+
+  useEffect(() => {
+    if (isEditing) return;
+    void getPreferredCurrency().then(setCurrency);
+  }, [isEditing]);
 
   useEffect(() => {
     if (!isEditing) {
@@ -126,6 +135,7 @@ export function InvoiceFormScreen({ navigation, route }: Props) {
       })),
     };
     try {
+      await setPreferredCurrency(payload.currency);
       if (isEditing) {
         await invoiceRepository.update(invoiceId, payload);
       } else {
@@ -141,98 +151,100 @@ export function InvoiceFormScreen({ navigation, route }: Props) {
 
   return (
     <Screen>
-      <PageHeader
-        title={isEditing ? 'Edit invoice' : 'New invoice'}
-        subtitle={
-          isEditing ? 'Update line items, dates, and totals.' : 'Fill in the details and save as a draft.'
-        }
-        onBack={() => navigation.goBack()}
-      />
+      <Enter delay={40}>
+        <PageHeader
+          title={isEditing ? 'Edit invoice' : 'New invoice'}
+          subtitle="Build the bill. Watch the totals update live."
+          onBack={() => navigation.goBack()}
+        />
+      </Enter>
 
-      <AppText weight="semiBold" size="sm" style={styles.label}>
-        Client
-      </AppText>
-      {clients.length === 0 ? (
-        <Card style={styles.noClients}>
-          <AppText weight="medium" size="sm" color={colors.textSecondary}>
-            You need a client first.
-          </AppText>
-          <AppButton
-            title="Add a client"
-            variant="accent"
-            size="sm"
-            onPress={() => navigation.navigate('ClientForm', {})}
-            style={styles.addClientBtn}
-          />
-        </Card>
-      ) : (
-        <View style={styles.clientChips}>
-          {clients.map(client => {
-            const active = clientId === client.id;
-            return (
-              <Pressable
+      <Enter delay={100}>
+        <AppText weight="semiBold" size="sm" style={styles.label}>
+          Client
+        </AppText>
+        {clients.length === 0 ? (
+          <Card style={styles.noClients}>
+            <AppText weight="medium" size="sm" color={colors.textSecondary}>
+              You need a client first.
+            </AppText>
+            <AppButton
+              title="Add a client"
+              variant="accent"
+              size="sm"
+              onPress={() => navigation.navigate('ClientForm', {})}
+              style={styles.addClientBtn}
+            />
+          </Card>
+        ) : (
+          <View style={styles.clientChips}>
+            {clients.map(client => (
+              <Chip
                 key={client.id}
+                label={client.name}
+                active={clientId === client.id}
                 onPress={() => setClientId(client.id)}
-                style={[styles.chip, active && styles.chipActive]}>
-                <AppText
-                  weight="semiBold"
-                  size="sm"
-                  color={active ? colors.primary : colors.textSecondary}>
-                  {client.name}
-                </AppText>
-              </Pressable>
-            );
-          })}
-        </View>
-      )}
+              />
+            ))}
+          </View>
+        )}
+      </Enter>
 
-      <View style={styles.rowFields}>
-        <View style={styles.flexField}>
-          <AppInput
-            label="Issue date"
-            value={issueDate}
-            onChangeText={setIssueDate}
-            placeholder="YYYY-MM-DD"
-          />
+      <Enter delay={160}>
+        <View style={styles.rowFields}>
+          <View style={styles.flexField}>
+            <AppInput
+              label="Issue date"
+              value={issueDate}
+              onChangeText={setIssueDate}
+              placeholder="YYYY-MM-DD"
+            />
+          </View>
+          <View style={styles.flexField}>
+            <AppInput
+              label="Due date"
+              value={dueDate}
+              onChangeText={setDueDate}
+              placeholder="YYYY-MM-DD"
+              hint="Optional"
+            />
+          </View>
         </View>
-        <View style={styles.flexField}>
-          <AppInput
-            label="Due date"
-            value={dueDate}
-            onChangeText={setDueDate}
-            placeholder="YYYY-MM-DD"
-            hint="Optional"
-          />
-        </View>
-      </View>
 
-      <View style={styles.rowFields}>
-        <View style={styles.flexField}>
-          <AppInput label="Currency" value={currency} onChangeText={setCurrency} placeholder="USD" />
-        </View>
-        <View style={styles.flexField}>
-          <AppInput
-            label="Tax %"
-            value={taxRate}
-            onChangeText={setTaxRate}
-            keyboardType="decimal-pad"
-            placeholder="0"
-          />
-        </View>
-        <View style={styles.flexField}>
-          <AppInput
-            label="Discount"
-            value={discount}
-            onChangeText={setDiscount}
-            keyboardType="decimal-pad"
-            placeholder="0"
-          />
-        </View>
-      </View>
+        <CurrencyPicker
+          label="Currency"
+          value={currency}
+          onChange={setCurrency}
+          extras={[currency]}
+        />
 
-      <AppText weight="bold" size="lg" style={styles.itemsTitle}>
-        Line items
-      </AppText>
+        <View style={styles.rowFields}>
+          <View style={styles.flexField}>
+            <AppInput
+              label="Tax %"
+              value={taxRate}
+              onChangeText={setTaxRate}
+              keyboardType="decimal-pad"
+              placeholder="0"
+            />
+          </View>
+          <View style={styles.flexField}>
+            <AppInput
+              label="Discount"
+              value={discount}
+              onChangeText={setDiscount}
+              keyboardType="decimal-pad"
+              placeholder="0"
+            />
+          </View>
+        </View>
+      </Enter>
+
+      <Enter delay={220}>
+        <AppText weight="bold" size="lg" style={styles.itemsTitle}>
+          Line items
+        </AppText>
+      </Enter>
       {items.map((item, index) => (
         <Card key={index} variant="muted" style={styles.itemCard}>
           <AppInput
@@ -334,18 +346,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.sm,
     marginBottom: spacing.lg,
-  },
-  chip: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm + 2,
-    borderRadius: radius.pill,
-    borderWidth: 1.5,
-    borderColor: colors.borderStrong,
-    backgroundColor: colors.surface,
-  },
-  chipActive: {
-    backgroundColor: colors.black,
-    borderColor: colors.black,
   },
   rowFields: {
     flexDirection: 'row',

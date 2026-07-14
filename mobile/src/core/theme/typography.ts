@@ -14,5 +14,6 @@ export const fontSizes = {
   lg: 17,
   xl: 22,
   xxl: 28,
-  display: 34,
+  display: 36,
+  hero: 48,
 } as const;

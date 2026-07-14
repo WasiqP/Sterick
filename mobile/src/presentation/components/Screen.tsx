@@ -20,7 +20,10 @@ interface ScreenProps {
   refreshing?: boolean;
   onRefresh?: () => void;
   padded?: boolean;
+  /** Edge-to-edge content (e.g. Desk hero) — disables horizontal padding */
+  bleed?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
+  statusBarStyle?: 'dark-content' | 'light-content';
 }
 
 export function Screen({
@@ -29,7 +32,9 @@ export function Screen({
   refreshing = false,
   onRefresh,
   padded = true,
+  bleed = false,
   contentStyle,
+  statusBarStyle = 'dark-content',
 }: ScreenProps) {
   const insets = useSafeAreaInsets();
   const bottomPad = insets.bottom + spacing.xxl;
@@ -37,7 +42,8 @@ export function Screen({
   const content = scroll ? (
     <ScrollView
       contentContainerStyle={[
-        padded && styles.content,
+        padded && !bleed && styles.content,
+        bleed && styles.bleedContent,
         { paddingBottom: bottomPad },
         contentStyle,
       ]}
@@ -56,14 +62,17 @@ export function Screen({
       {children}
     </ScrollView>
   ) : (
-    <View style={[styles.flex, padded && styles.content, contentStyle]}>{children}</View>
+    <View
+      style={[styles.flex, padded && !bleed && styles.content, bleed && styles.bleedContent, contentStyle]}>
+      {children}
+    </View>
   );
 
   return (
     <KeyboardAvoidingView
       style={[styles.root, { paddingTop: insets.top }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <StatusBar barStyle="dark-content" backgroundColor={colors.background} />
+      <StatusBar barStyle={statusBarStyle} backgroundColor={colors.background} />
       {content}
     </KeyboardAvoidingView>
   );
@@ -80,5 +89,8 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: spacing.xl,
     paddingTop: spacing.lg,
+  },
+  bleedContent: {
+    paddingTop: 0,
   },
 });
